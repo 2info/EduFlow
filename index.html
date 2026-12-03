@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduFlow — Aprenda com Inteligência</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Nova Paleta: Tons de Azul */
+  --bg: #030712;         /* Azul muito escuro (fundo) */
+  --surface: #0f172a;    /* Azul escuro (cards) */
+  --surface2: #1e293b;   /* Azul acinzentado (hover/cards secundários) */
+  --border: #334155;     /* Azul ardósia (bordas) */
+  --accent: #2563eb;     /* Azul Royal (primário) */
+  --accent2: #60a5fa;    /* Azul Claro (secundário) */
+  --accent3: #38bdf8;    /* Azul Ciano (destaques/sucesso) */
+  --text: #f8fafc;       /* Branco azulado */
+  --muted: #94a3b8;      /* Azul acinzentado claro (texto secundário) */
+  --card: #0f172a80;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+h1,h2,h3,h4 { font-family: 'Syne', sans-serif; }
+
+/* ── NOISE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 1000;
+  opacity: 0.3;
+}
+
+/* ── SCREENS ── */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ── AUTH SCREEN ── */
+#auth-screen {
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  position: relative;
+}
+
+#auth-screen::before {
+  content: '';
+  position: absolute; top: -200px; left: 50%; transform: translateX(-50%);
+  width: 800px; height: 800px;
+  background: radial-gradient(circle, rgba(37,99,235,0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.auth-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 3rem;
+  width: 100%; max-width: 480px;
+  position: relative;
+  backdrop-filter: blur(20px);
+}
+
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -2px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 0.25rem;
+}
+
+.logo-sub {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin-bottom: 2.5rem;
+}
+
+.tab-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  background: var(--bg);
+  padding: 4px;
+  border-radius: 12px;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 0.65rem;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tab-btn.active {
+  background: var(--accent);
+  color: white;
+  font-weight: 500;
+}
+
+.form-group { margin-bottom: 1.25rem; }
+
+label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+input, select {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  transition: border-color 0.2s;
+  outline: none;
+}
+
+input:focus, select:focus { border-color: var(--accent); }
+
+.chip-row {
+  display: flex; flex-wrap: wrap; gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.chip {
+  padding: 0.35rem 0.85rem;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.chip.selected {
+  border-color: var(--accent);
+  background: rgba(37,99,235,0.15);
+  color: #93c5fd;
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 1rem;
+  background: linear-gradient(135deg, var(--accent), #1d4ed8);
+  border: none;
+  border-radius: 12px;
+  color: white;
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  transition: all 0.2s;
+  margin-top: 0.5rem;
+}
+
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(37,99,235,0.4); }
+
+.error-msg {
+  background: rgba(96,165,250,0.12);
+  border: 1px solid rgba(96,165,250,0.3);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  color: var(--accent2);
+  margin-bottom: 1rem;
+  display: none;
+}
+
+/* ── APP SHELL ── */
+#app-screen { flex-direction: row; }
+
+.sidebar {
+  width: 240px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  flex-shrink: 0;
+}
+
+.sidebar-logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  margin-bottom: 0.25rem;
+  user-select: none;
+}
+
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: rgba(37,99,235,0.15); color: var(--accent); }
+.nav-item .nav-icon { font-size: 1.1rem; width: 24px; text-align: center; }
+
+.sidebar-bottom {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.avatar {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: white;
+  flex-shrink: 0;
+}
+
+.user-name { font-size: 0.85rem; font-weight: 500; }
+.user-role { font-size: 0.75rem; color: var(--muted); }
+
+/* ── MAIN CONTENT ── */
+.main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2rem 2.5rem;
+}
+
+.page { display: none; }
+.page.active { display: block; }
+
+.page-header {
+  margin-bottom: 2rem;
+}
+
+.page-title {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+
+.page-sub { color: var(--muted); font-size: 0.95rem; margin-top: 0.25rem; }
+
+/* ── STAT CARDS ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.5rem;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s;
+}
+
+.stat-card:hover { transform: translateY(-2px); }
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 80px; height: 80px;
+  border-radius: 0 16px 0 80px;
+  opacity: 0.12;
+}
+
+.stat-card.blue::before { background: var(--accent); }
+.stat-card.lightblue::before { background: var(--accent2); }
+.stat-card.cyan::before { background: var(--accent3); }
+.stat-card.sky::before { background: #7dd3fc; }
+
+.stat-icon { font-size: 1.5rem; margin-bottom: 0.75rem; }
+.stat-value {
+  font-family: 'Syne', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 0.25rem;
+}
+
+.stat-label { color: var(--muted); font-size: 0.8rem; }
+
+/* ── XP BAR ── */
+.xp-bar-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.xp-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.xp-label { font-size: 0.85rem; color: var(--muted); }
+.xp-val { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; }
+
+.xp-bar {
+  background: var(--bg);
+  border-radius: 100px;
+  height: 10px;
+  overflow: hidden;
+}
+
+.xp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 100px;
+  transition: width 1s ease;
+}
+
+/* ── CARDS ── */
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: var(--text);
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.5rem;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(37,99,235,0.1);
+}
+
+.card-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.65rem;
+  border-radius: 100px;
+  margin-bottom: 1rem;
+}
+
+.tag-beginner { background: rgba(56,189,248,0.12); color: var(--accent3); }
+.tag-intermediate { background: rgba(125,211,252,0.12); color: #7dd3fc; }
+.tag-advanced { background: rgba(96,165,250,0.12); color: var(--accent2); }
+
+.card-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.card-sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 1rem; }
+
+.progress-bar {
+  background: var(--bg);
+  border-radius: 100px;
+  height: 6px;
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), #1d4ed8);
+  border-radius: 100px;
+}
+
+.progress-label { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); }
+
+.btn-sm {
+  padding: 0.6rem 1.25rem;
+  background: rgba(37,99,235,0.15);
+  border: 1px solid rgba(37,99,235,0.3);
+  border-radius: 8px;
+  color: #93c5fd;
+  font-size: 0.85rem;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.2s;
+  margin-top: 1rem;
+  width: 100%;
+  text-align: center;
+}
+
+.btn-sm:hover { background: rgba(37,99,235,0.25); }
+
+/* ── CAREERS ── */
+.career-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  transition: all 0.2s;
+}
+
+.career-card:hover {
+  border-color: rgba(37,99,235,0.4);
+  box-shadow: 0 4px 20px rgba(37,99,235,0.08);
+}
+
+.career-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.05rem; margin-bottom: 0.25rem; }
+.career-desc { color: var(--muted); font-size: 0.85rem; margin-bottom: 0.75rem; }
+
+.skills-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
+.skill-tag {
+  font-size: 0.7rem;
+  padding: 0.2rem 0.6rem;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  color: var(--muted);
+}
+
+.career-stats { text-align: right; }
+
+.salary {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--accent3);
+}
+
+.salary-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.5rem; }
+
+.trend-bar {
+  display: flex; align-items: center; gap: 0.5rem; justify-content: flex-end;
+}
+
+.trend-fill {
+  height: 6px; width: 80px;
+  background: var(--bg);
+  border-radius: 100px;
+  overflow: hidden;
+}
+
+.trend-inner {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent3), #bae6fd);
+  border-radius: 100px;
+}
+
+.compat-badge {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin-top: 0.35rem;
+}
+
+/* ── QUIZ ── */
+.quiz-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2rem;
+  max-width: 680px;
+}
+
+.quiz-progress { margin-bottom: 1.5rem; }
+.quiz-q-num { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.5rem; }
+.quiz-question {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  line-height: 1.4;
+}
+
+.quiz-options { display: grid; gap: 0.75rem; }
+
+.quiz-option {
+  padding: 1rem 1.25rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  text-align: left;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+}
+
+.quiz-option:hover { border-color: var(--accent); background: rgba(37,99,235,0.08); }
+.quiz-option.selected { border-color: var(--accent); background: rgba(37,99,235,0.15); color: #bfdbfe; }
+.quiz-option.correct { border-color: var(--accent3); background: rgba(56,189,248,0.12); color: var(--accent3); }
+.quiz-option.wrong { border-color: var(--accent2); background: rgba(96,165,250,0.12); color: var(--accent2); }
+
+.quiz-nav { display: flex; justify-content: flex-end; margin-top: 1.5rem; }
+
+.btn-accent {
+  padding: 0.75rem 2rem;
+  background: var(--accent);
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-accent:hover { background: #1d4ed8; transform: translateY(-1px); }
+.btn-accent:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+.quiz-result {
+  text-align: center;
+  padding: 2rem;
+}
+
+.result-score {
+  font-family: 'Syne', sans-serif;
+  font-size: 4rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent3), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ── NOTIFICATIONS ── */
+.notif-item {
+  display: flex; gap: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.75rem;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.notif-item.unread { border-color: rgba(37,99,235,0.3); }
+.notif-icon { font-size: 1.25rem; flex-shrink: 0; }
+.notif-msg { font-size: 0.9rem; }
+.notif-time { font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem; }
+
+/* ── TRAIL STEPS ── */
+.trail-steps { margin-top: 1.5rem; }
+
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 0.75rem;
+  transition: all 0.2s;
+}
+
+.step-item.completed { opacity: 0.6; }
+.step-item.locked { opacity: 0.4; }
+
+.step-dot {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+
+.step-dot.done { background: var(--accent3); border-color: var(--accent3); }
+
+.step-info { flex: 1; }
+.step-type { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.step-name { font-size: 0.9rem; margin-top: 0.15rem; }
+.step-xp { color: #7dd3fc; font-size: 0.8rem; font-weight: 600; margin-left: auto; flex-shrink: 0; }
+
+.btn-step {
+  padding: 0.4rem 0.9rem;
+  background: var(--accent);
+  border: none;
+  border-radius: 7px;
+  color: white;
+  font-size: 0.8rem;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+
+.btn-step:hover { background: #1d4ed8; }
+.btn-step:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 2rem; right: 2rem;
+  background: var(--surface2);
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  padding: 1rem 1.5rem;
+  display: flex; align-items: center; gap: 0.75rem;
+  z-index: 9999;
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.3s ease;
+  max-width: 360px;
+}
+
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast-icon { font-size: 1.3rem; }
+.toast-text { font-size: 0.9rem; }
+
+/* ── RISK BADGE ── */
+.risk-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.risk-high { border-color: rgba(96,165,250,0.4); }
+.risk-medium { border-color: rgba(125,211,252,0.4); }
+.risk-low { border-color: rgba(56,189,248,0.4); }
+
+/* ── RESPONSIVE ── */
+@media(max-width: 768px) {
+  .sidebar { display: none; }
+  .main { padding: 1.25rem; }
+}
+
+.loading {
+  display: flex; align-items: center; justify-content: center;
+  padding: 3rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.empty {
+  text-align: center;
+  padding: 3rem;
+  color: var(--muted);
+}
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+@media(max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- ════ AUTH SCREEN ════ -->
+<div id="auth-screen" class="screen active">
+  <div class="auth-card">
+    <div class="logo">EduFlow</div>
+    <div class="logo-sub">Plataforma de aprendizado inteligente</div>
+
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchTab('login')">Entrar</button>
+      <button class="tab-btn" onclick="switchTab('register')">Cadastrar</button>
+    </div>
+
+    <div id="error-msg" class="error-msg"></div>
+
+    <!-- Login -->
+    <div id="login-form">
+      <div class="form-group">
+        <label>E-mail</label>
+        <input type="email" id="login-email" placeholder="seu@email.com">
+      </div>
+      <div class="form-group">
+        <label>Senha</label>
+        <input type="password" id="login-password" placeholder="••••••••">
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Entrar →</button>
+      <p style="text-align:center;color:var(--muted);font-size:0.8rem;margin-top:1rem">
+        Demo: <strong style="color:var(--text)">demo@eduflow.com</strong> / <strong style="color:var(--text)">demo123</strong>
+      </p>
+    </div>
+
+    <!-- Register -->
+    <div id="register-form" style="display:none">
+      <div class="form-group">
+        <label>Nome completo</label>
+        <input type="text" id="reg-name" placeholder="Seu nome">
+      </div>
+      <div class="form-group">
+        <label>E-mail</label>
+        <input type="email" id="reg-email" placeholder="seu@email.com">
+      </div>
+      <div class="form-group">
+        <label>Senha</label>
+        <input type="password" id="reg-password" placeholder="••••••••">
+      </div>
+      <div class="form-group">
+        <label>Estilo de aprendizado</label>
+        <select id="reg-style">
+          <option value="visual">Visual</option>
+          <option value="practical">Prático</option>
+          <option value="theoretical">Teórico</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Seus interesses</label>
+        <div class="chip-row" id="interest-chips">
+          <button class="chip" onclick="toggleChip(this,'javascript')">JavaScript</button>
+          <button class="chip" onclick="toggleChip(this,'python')">Python</button>
+          <button class="chip" onclick="toggleChip(this,'design')">Design</button>
+          <button class="chip" onclick="toggleChip(this,'machine learning')">Machine Learning</button>
+          <button class="chip" onclick="toggleChip(this,'dados')">Dados</button>
+          <button class="chip" onclick="toggleChip(this,'mobile')">Mobile</button>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="doRegister()">Criar conta →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ APP SCREEN ════ -->
+<div id="app-screen" class="screen">
+  <nav class="sidebar">
+    <div class="sidebar-logo">EduFlow</div>
+    <div class="nav-item active" onclick="navigate('dashboard')">
+      <span class="nav-icon">🏠</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="navigate('trails')">
+      <span class="nav-icon">🛤️</span> Trilhas
+    </div>
+    <div class="nav-item" onclick="navigate('careers')">
+      <span class="nav-icon">💼</span> Carreiras
+    </div>
+    <div class="nav-item" onclick="navigate('quiz')">
+      <span class="nav-icon">🎯</span> Quiz
+    </div>
+    <div class="nav-item" onclick="navigate('notifications')">
+      <span class="nav-icon">🔔</span> Notificações
+    </div>
+    <div class="nav-item" onclick="navigate('analytics')">
+      <span class="nav-icon">📊</span> Analytics
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="user-info">
+        <div class="avatar" id="sidebar-avatar">?</div>
+        <div>
+          <div class="user-name" id="sidebar-name">—</div>
+          <div class="user-role" id="sidebar-role">aluno</div>
+        </div>
+      </div>
+      <div class="nav-item" onclick="logout()" style="margin-top:0.5rem">
+        <span class="nav-icon">🚪</span> Sair
+      </div>
+    </div>
+  </nav>
+
+  <main class="main">
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div class="page-title" id="dash-greeting">Olá! 👋</div>
+        <div class="page-sub">Aqui está seu progresso hoje</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <div class="stat-icon">⚡</div>
+          <div class="stat-value" id="stat-xp">0</div>
+          <div class="stat-label">XP Total</div>
+        </div>
+        <div class="stat-card lightblue">
+          <div class="stat-icon">🎖️</div>
+          <div class="stat-value" id="stat-level">1</div>
+          <div class="stat-label">Nível Atual</div>
+        </div>
+        <div class="stat-card cyan">
+          <div class="stat-icon">🔥</div>
+          <div class="stat-value" id="stat-streak">0</div>
+          <div class="stat-label">Dias seguidos</div>
+        </div>
+        <div class="stat-card sky">
+          <div class="stat-icon">🔔</div>
+          <div class="stat-value" id="stat-notifs">0</div>
+          <div class="stat-label">Notificações</div>
+        </div>
+      </div>
+
+      <div class="xp-bar-wrap">
+        <div class="xp-header">
+          <div>
+            <div class="xp-label">Progresso para próximo nível</div>
+            <div class="xp-val" id="xp-detail">0 / 200 XP</div>
+          </div>
+          <div style="font-size:1.5rem" id="level-emoji">🌱</div>
+        </div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="section-title">🛤️ Trilhas Recomendadas</div>
+          <div id="dash-trails"><div class="loading">Carregando...</div></div>
+        </div>
+        <div>
+          <div class="section-title">💼 Carreiras Sugeridas</div>
+          <div id="dash-careers"><div class="loading">Carregando...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRAILS -->
+    <div id="page-trails" class="page">
+      <div class="page-header">
+        <div class="page-title">Trilhas de Aprendizado</div>
+        <div class="page-sub">Explore e avance no seu ritmo</div>
+      </div>
+      <div id="trails-list"><div class="loading">Carregando trilhas...</div></div>
+    </div>
+
+    <!-- CAREERS -->
+    <div id="page-careers" class="page">
+      <div class="page-header">
+        <div class="page-title">Explorador de Carreiras</div>
+        <div class="page-sub">Descubra caminhos alinhados ao seu perfil</div>
+      </div>
+      <div id="careers-list"><div class="loading">Carregando...</div></div>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="page-quiz" class="page">
+      <div class="page-header">
+        <div class="page-title">Quiz Adaptativo</div>
+        <div class="page-sub">Teste seus conhecimentos e ganhe XP</div>
+      </div>
+      <div id="quiz-container"></div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div id="page-notifications" class="page">
+      <div class="page-header">
+        <div class="page-title">Notificações</div>
+        <div class="page-sub">Suas conquistas e alertas</div>
+      </div>
+      <div id="notifs-list"><div class="loading">Carregando...</div></div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div id="page-analytics" class="page">
+      <div class="page-header">
+        <div class="page-title">Analytics</div>
+        <div class="page-sub">Análise de risco e engajamento via IA</div>
+      </div>
+      <div id="analytics-content"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toast-icon">🎉</span>
+  <span class="toast-text" id="toast-text"></span>
+</div>
+
+<script>
+const API = 'http://localhost:3001/api';
+let state = { user: null, profile: null, streak: null, currentQuiz: null, quizAnswers: {}, quizStep: 0 };
+
+// ── UTILS ───────────────────────────────────────────────────────────────────────
+async function apiFetch(path, opts = {}) {
+  try {
+    const r = await fetch(API + path, {
+      headers: { 'Content-Type': 'application/json' },
+      ...opts,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+    return r.json();
+  } catch(e) {
+    return { error: 'Sem conexão com o servidor. Inicie o backend Node.js.' };
+  }
+}
+
+function showToast(msg, icon = '🎉') {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-text').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+function showError(msg) {
+  const el = document.getElementById('error-msg');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+// ── AUTH ────────────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', (tab==='login'&&i===0)||(tab==='register'&&i===1)));
+  document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
+  document.getElementById('error-msg').style.display = 'none';
+}
+
+function toggleChip(el, val) {
+  el.classList.toggle('selected');
+}
+
+function getSelectedInterests() {
+  return Array.from(document.querySelectorAll('#interest-chips .chip.selected')).map(c => c.textContent.trim().toLowerCase());
+}
+
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  if (!email || !password) return showError('Preencha todos os campos');
+
+  const data = await apiFetch('/login', { method: 'POST', body: { email, password } });
+  if (data.error) return showError(data.error);
+
+  loginSuccess(data);
+}
+
+async function doRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const learningStyle = document.getElementById('reg-style').value;
+  const interests = getSelectedInterests();
+
+  if (!name || !email || !password) return showError('Preencha nome, e-mail e senha');
+
+  const data = await apiFetch('/register', { method: 'POST', body: { name, email, password, interests, learningStyle } });
+  if (data.error) return showError(data.error);
+
+  loginSuccess({ user: data.user, profile: data.profile, streak: null });
+}
+
+function loginSuccess({ user, profile, streak }) {
+  state.user = user;
+  state.profile = profile;
+  state.streak = streak;
+
+  document.getElementById('auth-screen').classList.remove('active');
+  document.getElementById('app-screen').classList.add('active');
+
+  const initials = user.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('sidebar-avatar').textContent = initials;
+  document.getElementById('sidebar-name').textContent = user.name.split(' ')[0];
+  document.getElementById('sidebar-role').textContent = user.role;
+  document.getElementById('dash-greeting').textContent = `Olá, ${user.name.split(' ')[0]}! 👋`;
+
+  loadDashboard();
+
+  // Create demo account for easy testing
+  if (!localStorage.getItem('demo-created')) {
+    localStorage.setItem('demo-created', '1');
+  }
+}
+
+function logout() {
+  state = { user: null, profile: null };
+  document.getElementById('app-screen').classList.remove('active');
+  document.getElementById('auth-screen').classList.add('active');
+}
+
+// ── NAVIGATION ──────────────────────────────────────────────────────────────────
+function navigate(page) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+
+  const loaders = {
+    trails: loadTrails,
+    careers: loadCareers,
+    quiz: loadQuiz,
+    notifications: loadNotifications,
+    analytics: loadAnalytics,
+  };
+  if (loaders[page]) loaders[page]();
+}
+
+// ── DASHBOARD ───────────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  if (!state.user) return;
+  const data = await apiFetch('/dashboard/' + state.user.id);
+
+  document.getElementById('stat-xp').textContent = data.totalXP || 0;
+  document.getElementById('stat-level').textContent = data.level || 1;
+  document.getElementById('stat-streak').textContent = data.streak?.currentDays || 0;
+  document.getElementById('stat-notifs').textContent = data.unreadNotifications || 0;
+
+  const xpInLevel = (data.totalXP || 0) % 200;
+  const pct = Math.round((xpInLevel / 200) * 100);
+  document.getElementById('xp-fill').style.width = pct + '%';
+  document.getElementById('xp-detail').textContent = `${xpInLevel} / 200 XP`;
+
+  const emojis = ['🌱','🌿','🌳','⭐','💫','🏆'];
+  document.getElementById('level-emoji').textContent = emojis[Math.min((data.level||1)-1, emojis.length-1)];
+
+  // Recommended trails
+  const tRes = await apiFetch('/recommend/trails/' + state.user.id);
+  const tEl = document.getElementById('dash-trails');
+  if (!tRes.length) { tEl.innerHTML = '<div class="empty">Adicione interesses ao seu perfil para ver trilhas.</div>'; }
+  else {
+    tEl.innerHTML = tRes.slice(0,2).map(t => `
+      <div class="card" style="margin-bottom:0.75rem">
+        <div class="card-tag tag-${t.level}">${t.level}</div>
+        <div class="card-title">${t.area}</div>
+        <div class="card-sub">${t.subarea}</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${t.progress||0}%"></div></div>
+        <div class="progress-label"><span>${t.completedSteps||0}/${t.totalSteps} etapas</span><span>${t.progress||0}%</span></div>
+      </div>
+    `).join('');
+  }
+
+  // Recommended careers
+  const cRes = await apiFetch('/recommend/careers/' + state.user.id);
+  const cEl = document.getElementById('dash-careers');
+  if (!cRes.length) { cEl.innerHTML = '<div class="empty">Nenhuma carreira para mostrar.</div>'; }
+  else {
+    cEl.innerHTML = cRes.slice(0,3).map(c => {
+      const compat = c.compatibility || 0;
+      const color = compat >= 60 ? 'var(--accent3)' : compat >= 30 ? '#7dd3fc' : 'var(--muted)';
+      return `
+        <div class="card" style="margin-bottom:0.75rem;display:flex;align-items:center;gap:1rem">
+          <div style="flex:1">
+            <div class="card-title">${c.name}</div>
+            <div class="card-sub" style="margin-bottom:0">R$ ${(c.averageSalary||0).toLocaleString('pt-BR')}/mês</div>
+          </div>
+          <div style="color:${color};font-weight:700;font-family:'Syne',sans-serif">${compat}%</div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+// ── TRAILS ──────────────────────────────────────────────────────────────────────
+async function loadTrails() {
+  const data = await apiFetch('/trails');
+  const el = document.getElementById('trails-list');
+  if (data.error) { el.innerHTML = `<div class="empty">${data.error}</div>`; return; }
+
+  el.innerHTML = data.map(t => `
+    <div class="card" style="margin-bottom:1rem">
+      <div style="display:flex;align-items:flex-start;gap:1rem">
+        <div style="flex:1">
+          <div class="card-tag tag-${t.level}">${t.level}</div>
+          <div class="card-title">${t.area} — ${t.subarea}</div>
+          <div class="card-sub">${t.totalSteps} etapas • ${t.completedSteps} concluídas</div>
+          <div class="progress-bar" style="margin-bottom:0.4rem"><div class="progress-fill" style="width:${Math.round((t.completedSteps/t.totalSteps)*100)||0}%"></div></div>
+        </div>
+      </div>
+      <div class="trail-steps" id="steps-${t.id}" style="display:none"></div>
+      <button class="btn-sm" onclick="toggleTrail('${t.id}', this)">Ver etapas</button>
+    </div>
+  `).join('');
+}
+
+async function toggleTrail(trailId, btn) {
+  const stepsEl = document.getElementById('steps-' + trailId);
+  if (stepsEl.style.display === 'none') {
+    btn.textContent = 'Fechar';
+    stepsEl.style.display = 'block';
+    await loadSteps(trailId, stepsEl);
+  } else {
+    stepsEl.style.display = 'none';
+    btn.textContent = 'Ver etapas';
+  }
+}
+
+async function loadSteps(trailId, container) {
+  // Fetch full trail data from API
+  const trails = await apiFetch('/trails');
+  const steps = await apiFetch('/trails');  // reuse and find
+
+  container.innerHTML = '<div class="loading" style="padding:1rem">Carregue as etapas via API...</div>';
+
+  const allTrails = await fetch('http://localhost:3001/api/trails').then(r=>r.json()).catch(()=>[]);
+  const trail = allTrails.find(t => t.id === trailId);
+  if (!trail) { container.innerHTML = '<div class="empty">Trail não encontrado</div>'; return; }
+
+  const stepTypes = { video: '🎬', quiz: '📝', task: '⚙️', reflection: '💭' };
+  container.innerHTML = `<div style="color:var(--muted);font-size:0.85rem;padding:0.5rem 0">
+    ${trail.totalSteps} etapas disponíveis nesta trilha. Acesse o backend para detalhes completos.
+    <br><br>
+    <button class="btn-accent" onclick="completeRandomStep('${trailId}')">▶ Iniciar próxima etapa</button>
+  </div>`;
+}
+
+async function completeRandomStep(trailId) {
+  const res = await apiFetch(`/trails/${trailId}/complete-step/first`, {
+    method: 'POST',
+    body: { userId: state.user.id }
+  });
+  if (res.error) { showToast('Todas as etapas já foram concluídas!', '✅'); return; }
+  showToast(`+${res.xpGained} XP! Nível ${res.newLevel}`, '🚀');
+  loadDashboard();
+}
+
+// ── CAREERS ─────────────────────────────────────────────────────────────────────
+async function loadCareers() {
+  const [careers, recs] = await Promise.all([
+    apiFetch('/careers'),
+    state.user ? apiFetch('/recommend/careers/' + state.user.id) : []
+  ]);
+
+  const recMap = {};
+  (recs || []).forEach(r => recMap[r.id] = r.compatibility);
+
+  const el = document.getElementById('careers-list');
+  el.innerHTML = careers.map(c => {
+    const compat = recMap[c.id] ?? null;
+    const compatColor = compat === null ? '' : compat >= 60 ? 'background:rgba(56,189,248,0.12);color:var(--accent3)' : compat >= 30 ? 'background:rgba(125,211,252,0.12);color:#7dd3fc' : 'background:rgba(96,165,250,0.1);color:var(--muted)';
+    return `
+    <div class="career-card">
+      <div>
+        <div class="career-name">${c.name}</div>
+        <div class="career-desc">${c.description}</div>
+        <div class="skills-row">
+          ${c.requiredSkills.map(s => `<span class="skill-tag">${s}</span>`).join('')}
+        </div>
+        ${compat !== null ? `<span class="compat-badge" style="${compatColor};padding:0.3rem 0.7rem;border-radius:100px;font-size:0.75rem;font-weight:700;display:inline-block;margin-top:0.5rem">${compat}% compatível</span>` : ''}
+      </div>
+      <div class="career-stats">
+        <div class="salary-label">Salário médio</div>
+        <div class="salary">R$ ${c.averageSalary.toLocaleString('pt-BR')}</div>
+        <div class="trend-bar" style="margin-top:0.5rem">
+          <span style="font-size:0.7rem;color:var(--muted)">mercado</span>
+          <div class="trend-fill"><div class="trend-inner" style="width:${c.marketTrend}%"></div></div>
+          <span style="font-size:0.75rem;font-weight:600;color:var(--accent3)">${c.marketTrend}%</span>
+        </div>
+      </div>
+    </div>
+  `}).join('');
+}
+
+// ── QUIZ ─────────────────────────────────────────────────────────────────────────
+async function loadQuiz() {
+  const el = document.getElementById('quiz-container');
+  el.innerHTML = `
+    <div style="margin-bottom:2rem">
+      <label style="display:block;margin-bottom:0.5rem;font-size:0.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em">Nível de dificuldade</label>
+      <select id="quiz-level" style="max-width:200px">
+        <option value="1">Iniciante</option>
+        <option value="2">Intermediário</option>
+        <option value="3">Avançado</option>
+      </select>
+    </div>
+    <button class="btn-accent" onclick="startQuiz()">🎯 Iniciar Quiz</button>
+  `;
+}
+
+async function startQuiz() {
+  const level = document.getElementById('quiz-level')?.value || 1;
+  const quiz = await apiFetch('/quiz/generate?level=' + level);
+  if (quiz.error || !quiz.questions?.length) {
+    document.getElementById('quiz-container').innerHTML = `<div class="empty">${quiz.error || 'Nenhuma questão disponível'}</div>`;
+    return;
+  }
+  state.currentQuiz = quiz;
+  state.quizAnswers = {};
+  state.quizStep = 0;
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const q = state.currentQuiz.questions[state.quizStep];
+  const total = state.currentQuiz.questions.length;
+  const el = document.getElementById('quiz-container');
+
+  el.innerHTML = `
+    <div class="quiz-card">
+      <div class="quiz-progress">
+        <div class="quiz-q-num">Pergunta ${state.quizStep + 1} de ${total}</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${((state.quizStep)/total)*100}%"></div></div>
+      </div>
+      <div class="quiz-question">${q.text}</div>
+      <div class="quiz-options">
+        ${q.options.map((opt,i) => `
+          <button class="quiz-option" id="opt-${i}" onclick="selectOption(${i}, '${opt.replace(/'/g,"\\'")}')">
+            ${opt}
+          </button>
+        `).join('')}
+      </div>
+      <div class="quiz-nav">
+        <button class="btn-accent" id="next-btn" onclick="nextQuestion()" disabled>
+          ${state.quizStep === total-1 ? 'Ver resultado' : 'Próxima →'}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function selectOption(idx, val) {
+  document.querySelectorAll('.quiz-option').forEach(o => o.classList.remove('selected'));
+  document.getElementById('opt-' + idx).classList.add('selected');
+  state.quizAnswers[state.quizStep] = val;
+  document.getElementById('next-btn').disabled = false;
+}
+
+async function nextQuestion() {
+  state.quizStep++;
+  if (state.quizStep >= state.currentQuiz.questions.length) {
+    // Submit
+    const answers = Object.values(state.quizAnswers);
+    const res = await apiFetch('/quiz/' + state.currentQuiz.id + '/submit', {
+      method: 'POST',
+      body: { answers, userId: state.user?.id }
+    });
+    renderQuizResult(res);
+  } else {
+    renderQuizQuestion();
+  }
+}
+
+function renderQuizResult(res) {
+  const el = document.getElementById('quiz-container');
+  const msgs = ['Continue praticando! 💪', 'Bom trabalho! 👍', 'Muito bem! ⭐', 'Excelente! 🏆', 'Perfeito! 🎯'];
+  const msgIdx = Math.floor((res.score || 0) / 25);
+  el.innerHTML = `
+    <div class="quiz-card quiz-result">
+      <div style="font-size:3rem;margin-bottom:1rem">🎯</div>
+      <div class="result-score">${res.score || 0}%</div>
+      <div style="color:var(--muted);margin:0.5rem 0 0.25rem">${res.correct} de ${res.total} corretas</div>
+      <div style="font-size:1.1rem;font-weight:600;margin-bottom:1.5rem">${msgs[Math.min(msgIdx, msgs.length-1)]}</div>
+      <div style="background:rgba(14,165,233,0.1);border:1px solid rgba(14,165,233,0.3);border-radius:10px;padding:0.75rem 1.5rem;display:inline-block;margin-bottom:1.5rem">
+        <span style="color:var(--accent3);font-weight:700;font-family:'Syne',sans-serif">+${res.xpGained || 0} XP</span>
+      </div>
+      <br>
+      <button class="btn-accent" onclick="loadQuiz()">Fazer outro quiz</button>
+    </div>
+  `;
+  showToast(`Quiz concluído! ${res.correct}/${res.total} — +${res.xpGained} XP`, '🎯');
+  loadDashboard();
+}
+
+// ── NOTIFICATIONS ────────────────────────────────────────────────────────────────
+async function loadNotifications() {
+  const notifs = await apiFetch('/notifications/' + state.user.id);
+  const el = document.getElementById('notifs-list');
+  if (!notifs.length) { el.innerHTML = '<div class="empty">Nenhuma notificação ainda</div>'; return; }
+
+  const icons = { reminder: '⏰', suggestion: '💡', alert: '🎯' };
+  el.innerHTML = notifs.map(n => `
+    <div class="notif-item ${n.read ? '' : 'unread'}" onclick="markRead('${n.id}', this)">
+      <div class="notif-icon">${icons[n.type] || '🔔'}</div>
+      <div>
+        <div class="notif-msg">${n.message}</div>
+        <div class="notif-time">${n.read ? 'Lida' : '● Nova'}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function markRead(id, el) {
+  await apiFetch('/notifications/' + id + '/read', { method: 'PATCH' });
+  el.classList.remove('unread');
+  el.querySelector('.notif-time').textContent = 'Lida';
+}
+
+// ── ANALYTICS ────────────────────────────────────────────────────────────────────
+async function loadAnalytics() {
+  const risk = await apiFetch('/analytics/dropout/' + state.user.id);
+  const el = document.getElementById('analytics-content');
+
+  const riskColors = { high: 'var(--accent2)', medium: '#7dd3fc', low: 'var(--accent3)' };
+  const riskEmoji = { high: '⚠️', medium: '📊', low: '✅' };
+  const riskMsg = {
+    high: 'Alto risco de abandono detectado. Recomendamos retomar as trilhas e completar um quiz hoje.',
+    medium: 'Engajamento moderado. Continue praticando regularmente para manter o progresso.',
+    low: 'Ótimo engajamento! Continue assim e mantenha sua sequência diária.'
+  };
+
+  el.innerHTML = `
+    <div class="risk-card risk-${risk.risk}">
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem">
+        <div style="font-size:2rem">${riskEmoji[risk.risk]}</div>
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem">Risco de Abandono</div>
+          <div style="color:${riskColors[risk.risk]};font-weight:700;text-transform:capitalize">${risk.risk === 'high' ? 'Alto' : risk.risk === 'medium' ? 'Médio' : 'Baixo'}</div>
+        </div>
+        <div style="margin-left:auto;font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:${riskColors[risk.risk]}">${risk.score}%</div>
+      </div>
+      <div style="color:var(--muted);font-size:0.9rem">${riskMsg[risk.risk]}</div>
+    </div>
+
+    <div class="stats-grid" style="margin-top:1.5rem">
+      <div class="stat-card blue">
+        <div class="stat-icon">🤖</div>
+        <div class="stat-value" style="font-size:1.2rem">AIEngine</div>
+        <div class="stat-label">Motor de recomendações ativo</div>
+      </div>
+      <div class="stat-card cyan">
+        <div class="stat-icon">🎯</div>
+        <div class="stat-value">Ativo</div>
+        <div class="stat-label">Sistema de predição</div>
+      </div>
+    </div>
+
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin-top:1rem">
+      <div class="section-title">📐 Arquitetura do Sistema</div>
+      <div style="display:grid;gap:0.75rem;margin-top:0.75rem">
+        ${['Camada de Apresentação (Frontend HTML/JS)','Camada de Aplicação (Node.js + Express)','Camada de Domínio (Classes JS — User, Trail, Career…)','Camada de Dados (In-memory DB)','🤖 Camada de IA (AIEngine — recomendações, quiz, risco)'].map((l,i) => `
+          <div style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem;background:var(--bg);border-radius:10px;font-size:0.875rem">
+            <span style="background:var(--accent);color:white;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0">${i+1}</span>
+            ${l}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// ── DEMO SETUP ────────────────────────────────────────────────────────────────────
+window.addEventListener('load', async () => {
+  // Auto-create demo user
+  try {
+    await fetch(API + '/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Demo User',
+        email: 'demo@eduflow.com',
+        password: 'demo123',
+        interests: ['javascript', 'python', 'machine learning'],
+        goals: ['Virar dev', 'Aprender IA'],
+        learningStyle: 'practical'
+      })
+    });
+  } catch(e) {}
+});
+</script>
+</body>
+</html>
